@@ -283,6 +283,8 @@ const categoryEditIdInput = document.getElementById('categoryEditIdInput');
 const categoryEmojiInput = document.getElementById('categoryEmojiInput');
 const categoryNameInput = document.getElementById('categoryNameInput');
 const saveCategoryBtn = document.getElementById('saveCategoryBtn');
+const saveCategoryBtnIcon = document.getElementById('saveCategoryBtnIcon');
+const saveCategoryBtnLabel = document.getElementById('saveCategoryBtnLabel');
 const cancelCategoryEditBtn = document.getElementById('cancelCategoryEditBtn');
 const categoriesManageList = document.getElementById('categoriesManageList');
 
@@ -295,6 +297,10 @@ const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
 
 function formatPrice(amount) {
   return 'S/\u00A0' + Number(amount).toFixed(2);
+}
+
+function formatPriceHtml(amount) {
+  return `<span class="price-currency">S/</span><span class="price-amount">${Number(amount).toFixed(2)}</span>`;
 }
 
 function showToast(message) {
@@ -310,21 +316,7 @@ function showToast(message) {
 }
 
 function runWithTransition(callback) {
-  const prefersReduced =
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (typeof document.startViewTransition === 'function' && !prefersReduced) {
-    try {
-      const vt = document.startViewTransition(callback);
-      if (vt && vt.finished) vt.finished.catch(() => {});
-      if (vt && vt.ready) vt.ready.catch(() => {});
-      if (vt && vt.updateCallbackDone) vt.updateCallbackDone.catch(() => {});
-    } catch {
-      callback();
-    }
-  } else {
-    callback();
-  }
+  callback();
 }
 
 function getCategoryCountsMap() {
@@ -521,7 +513,7 @@ function renderCategoryPillsAndSelect() {
 
     const opt = document.createElement('option');
     opt.value = cat.name;
-    opt.textContent = `${cat.emoji || '🏷️'} ${cat.name}`;
+    opt.textContent = cat.name;
     selectFrag.appendChild(opt);
   });
 
@@ -620,7 +612,11 @@ function createProductCard(product) {
 
   card.innerHTML = `
     <div class="product-image-wrap">
-      <span class="product-select-check" aria-hidden="true">✓</span>
+      <span class="product-select-check" aria-hidden="true">
+        <svg class="select-check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 6 9 17l-5-5"/>
+        </svg>
+      </span>
       <img
         src="${imgSrc}"
         alt="${safeName}"
@@ -639,7 +635,7 @@ function createProductCard(product) {
         <h3 class="product-name">${safeName}</h3>
         <p class="product-unit">${safeUnit}</p>
       </div>
-      <p class="product-price">${formatPrice(product.price)}</p>
+      <p class="product-price">${formatPriceHtml(product.price)}</p>
     </div>
   `;
 
@@ -653,7 +649,7 @@ function renderCatalog() {
   const syncSuffix = isSynced ? ' · Sincronizado' : '';
 
   if (filtered.length === 0) {
-    resultsCount.textContent = `0 productos encontrados${syncSuffix}`;
+    resultsCount.textContent = `0 productos${syncSuffix}`;
     emptyState.classList.remove('hidden');
     return;
   }
@@ -661,8 +657,8 @@ function renderCatalog() {
   emptyState.classList.add('hidden');
   resultsCount.textContent =
     (filtered.length === 1
-      ? 'Mostrando 1 producto'
-      : `Mostrando ${filtered.length} productos`) + syncSuffix;
+      ? '1 producto'
+      : `${filtered.length} productos`) + syncSuffix;
 
   const frag = document.createDocumentFragment();
 
@@ -730,19 +726,29 @@ function renderCategoriesManageList() {
 
   categories.forEach((cat) => {
     const count = products.filter((p) => p.category === cat.name).length;
+    const coverSrc = getCategoryCoverImage(cat);
     const row = document.createElement('div');
     row.className = 'category-manage-item';
     row.innerHTML = `
       <div class="category-manage-info">
-        <span class="category-manage-symbol" aria-hidden="true">${cat.emoji || '🏷️'}</span>
-        <div>
-          <div class="category-manage-name">${cat.name}</div>
-          <small style="color: var(--text-muted);">${count === 1 ? '1 producto' : `${count} productos`}</small>
+        <img
+          src="${escapeHtml(coverSrc)}"
+          alt=""
+          class="category-manage-thumb"
+          loading="lazy"
+          decoding="async"
+          referrerpolicy="no-referrer"
+          width="36"
+          height="36"
+        >
+        <div class="category-manage-text">
+          <div class="category-manage-name">${escapeHtml(cat.name)}</div>
+          <span class="category-manage-count">${count === 1 ? '1 producto' : `${count} productos`}</span>
         </div>
       </div>
       <div class="category-manage-actions">
-        <button type="button" class="btn btn-secondary btn-compact" data-cat-edit="${cat.id}">Editar</button>
-        <button type="button" class="btn btn-danger-outline btn-compact" data-cat-del="${cat.id}">Eliminar</button>
+        <button type="button" class="btn btn-secondary btn-compact" data-cat-edit="${escapeHtml(cat.id)}">Editar</button>
+        <button type="button" class="btn btn-danger-outline btn-compact" data-cat-del="${escapeHtml(cat.id)}">Eliminar</button>
       </div>
     `;
     categoriesManageList.appendChild(row);
@@ -751,9 +757,16 @@ function renderCategoriesManageList() {
 
 function resetCategoryForm() {
   categoryEditIdInput.value = '';
-  categoryEmojiInput.value = '🏷️';
+  categoryEmojiInput.value = '';
   categoryNameInput.value = '';
-  saveCategoryBtn.textContent = '+ Añadir';
+  if (saveCategoryBtnLabel) {
+    saveCategoryBtnLabel.textContent = 'Añadir';
+  } else {
+    saveCategoryBtn.textContent = 'Añadir';
+  }
+  if (saveCategoryBtnIcon) {
+    saveCategoryBtnIcon.classList.remove('hidden');
+  }
   cancelCategoryEditBtn.classList.add('hidden');
 }
 
@@ -1122,7 +1135,7 @@ function renderImageSearchResults(items) {
         if (imageSearchResults.children.length === 0) {
           imageSearchResults.classList.add('hidden');
           if (imageSearchStatus) {
-            imageSearchStatus.textContent = 'No se pudieron cargar las miniaturas. Prueba con Google Imágenes o Enlace URL.';
+            imageSearchStatus.textContent = 'No se pudieron cargar las miniaturas. Prueba con Google Imágenes o Enlace URL';
           }
         }
       });
@@ -1140,7 +1153,7 @@ async function runImageSearch() {
   const fallbackCombined = buildDefaultImageQuery(productNameInput.value, productUnitInput.value);
   const query = (imageSearchInput.value || fallbackCombined).trim();
   if (!query) {
-    imageSearchStatus.textContent = 'Escribe el nombre y presentación del producto para buscar imágenes.';
+    imageSearchStatus.textContent = 'Escribe el nombre y presentación para buscar imágenes';
     imageSearchInput.focus();
     return;
   }
@@ -1154,7 +1167,7 @@ async function runImageSearch() {
 
   runImageSearchBtn.disabled = true;
   runImageSearchBtn.textContent = 'Buscando...';
-  imageSearchStatus.textContent = `Buscando imágenes para "${query}"...`;
+  imageSearchStatus.textContent = `Buscando "${query}"...`;
   imageSearchResults.classList.add('hidden');
   imageSearchResults.innerHTML = '';
 
@@ -1170,11 +1183,11 @@ async function runImageSearch() {
     if (activeImageSearchController.signal.aborted) return;
 
     if (results.length === 0) {
-      imageSearchStatus.textContent = `Sin resultados automáticos para "${query}". Prueba ajustando el texto o usa Google Imágenes.`;
+      imageSearchStatus.textContent = `Sin resultados para "${query}". Prueba otro término o Google Imágenes`;
       return;
     }
 
-    imageSearchStatus.textContent = `${results.length} ${results.length === 1 ? 'imagen encontrada' : 'imágenes encontradas'}. Toca una para usar su enlace:`;
+    imageSearchStatus.textContent = `${results.length} ${results.length === 1 ? 'imagen encontrada' : 'imágenes encontradas'}`;
     renderImageSearchResults(results);
   } finally {
     runImageSearchBtn.disabled = false;
@@ -1194,7 +1207,7 @@ function openProductModal(productToEdit = null) {
     imageSearchResults.classList.add('hidden');
   }
   if (imageSearchStatus) {
-    imageSearchStatus.textContent = 'Busca y elige una imagen para guardar solo su enlace ligero.';
+    imageSearchStatus.textContent = 'Elige una miniatura para guardar solo su enlace';
   }
   renderCategoryPillsAndSelect();
 
@@ -1255,7 +1268,7 @@ function updatePhotoPreview() {
     }
     photoPreviewWrap.classList.remove('hidden');
   } else {
-    photoPreviewImg.src = '';
+    photoPreviewImg.src = FALLBACK_IMAGE;
     if (photoPreviewMeta) photoPreviewMeta.textContent = '';
     photoPreviewWrap.classList.add('hidden');
   }
@@ -1271,7 +1284,7 @@ function openProductDetailModal(product) {
   detailName.textContent = product.name;
   detailUnit.textContent = product.unit || '';
   detailUnit.classList.toggle('hidden', !product.unit);
-  detailPrice.textContent = formatPrice(product.price);
+  detailPrice.innerHTML = formatPriceHtml(product.price);
 
   detailDropdownMenu.classList.add('hidden');
   detailMoreBtn.setAttribute('aria-expanded', 'false');
@@ -1404,7 +1417,7 @@ categoryForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   const editId = categoryEditIdInput.value.trim();
   const name = categoryNameInput.value.trim();
-  const emoji = categoryEmojiInput.value.trim() || '🏷️';
+  const emoji = categoryEmojiInput.value.trim();
   if (!name) return;
 
   saveCategoryBtn.disabled = true;
@@ -1469,9 +1482,16 @@ categoriesManageList.addEventListener('click', async (event) => {
     const cat = categories.find((c) => c.id === editId);
     if (!cat) return;
     categoryEditIdInput.value = cat.id;
-    categoryEmojiInput.value = cat.emoji || '🏷️';
+    categoryEmojiInput.value = cat.emoji || '';
     categoryNameInput.value = cat.name;
-    saveCategoryBtn.textContent = 'Guardar';
+    if (saveCategoryBtnLabel) {
+      saveCategoryBtnLabel.textContent = 'Guardar';
+    } else {
+      saveCategoryBtn.textContent = 'Guardar';
+    }
+    if (saveCategoryBtnIcon) {
+      saveCategoryBtnIcon.classList.add('hidden');
+    }
     cancelCategoryEditBtn.classList.remove('hidden');
     categoryNameInput.focus();
   }
@@ -1737,7 +1757,7 @@ photoPreviewImg.addEventListener('load', () => {
 
 photoPreviewImg.addEventListener('error', () => {
   if (!pendingPhotoDataUrl || !isHttpUrl(pendingPhotoDataUrl) || !photoPreviewError) return;
-  photoPreviewError.textContent = 'No se pudo cargar este enlace. Verifica que sea la URL directa de la imagen.';
+  photoPreviewError.textContent = 'No se pudo cargar este enlace. Verifica la URL directa de la imagen';
   photoPreviewError.classList.remove('hidden');
 });
 

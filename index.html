@@ -7,14 +7,18 @@
   <title>Tienda Rosario | Catálogo de productos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=16">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=19">
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <svg class="icon-svg brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+          <path d="M3 6h18"/>
+          <path d="M16 10a4 4 0 0 1-8 0"/>
+        </svg>
         <h1 class="brand-title">Tienda Rosario</h1>
       </div>
 
@@ -44,9 +48,10 @@
           class="btn btn-secondary btn-compact"
           title="Imprimir o guardar catálogo en PDF"
         >
-          <svg class="btn-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-            <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
-            <rect x="6" y="14" width="12" height="7"/>
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9V2h12v7"/>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+            <rect x="6" y="14" width="12" height="8" rx="1"/>
           </svg>
           <span class="btn-label">PDF</span>
         </button>
@@ -78,11 +83,14 @@
           <button type="button" id="heroExploreBtn" class="btn btn-secondary btn-compact">
             Ver catálogo
           </button>
-          <button type="button" id="homeAddProductBtn" class="btn btn-primary btn-compact">
-            + Nuevo producto
-          </button>
           <button type="button" id="manageCategoriesHomeBtn" class="btn btn-secondary btn-compact">
-            Modificar categorías
+            Categorías
+          </button>
+          <button type="button" id="homeAddProductBtn" class="btn btn-primary btn-compact">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <span>Nuevo producto</span>
           </button>
         </div>
       </div>
@@ -99,12 +107,15 @@
         <div class="catalog-heading-actions">
           <div class="search-box">
             <label for="searchInput" class="sr-only">Buscar producto por nombre</label>
-            <span class="search-icon" aria-hidden="true"></span>
+            <svg class="icon-svg search-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="m20 20-3.5-3.5"/>
+            </svg>
             <input
               type="search"
               id="searchInput"
               class="search-input"
-              placeholder="Buscar producto (ej. gaseosa, arroz...)"
+              placeholder="Buscar producto"
               autocomplete="off"
             >
             <kbd id="searchShortcutHint" class="search-kbd" aria-hidden="true">/</kbd>
@@ -122,11 +133,14 @@
             <button type="button" id="toggleSelectModeBtn" class="btn btn-secondary" aria-pressed="false">
               Seleccionar
             </button>
-            <button type="button" id="addProductBtn" class="btn btn-primary">
-              + Nuevo producto
-            </button>
             <button type="button" id="manageCategoriesCatalogBtn" class="btn btn-secondary">
               Categorías
+            </button>
+            <button type="button" id="addProductBtn" class="btn btn-primary">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>
+              <span>Nuevo producto</span>
             </button>
           </div>
         </div>
@@ -145,26 +159,28 @@
       </div>
 
       <div class="results-bar">
-        <p id="resultsCount" class="results-count">Mostrando productos</p>
+        <p id="resultsCount" class="results-count">Cargando productos</p>
         <div class="catalog-controls">
           <label for="sortSelect" class="sr-only">Ordenar productos</label>
           <select id="sortSelect" class="sort-select" aria-label="Ordenar productos">
-            <option value="category">Orden: Categoría</option>
-            <option value="price-asc">Precio: Menor a mayor</option>
-            <option value="price-desc">Precio: Mayor a menor</option>
-            <option value="name-asc">Nombre: A – Z</option>
+            <option value="category">Por categoría</option>
+            <option value="price-asc">Menor precio</option>
+            <option value="price-desc">Mayor precio</option>
+            <option value="name-asc">Nombre A–Z</option>
           </select>
 
           <div class="view-toggle" role="group" aria-label="Modo de visualización">
             <button type="button" id="viewGridBtn" class="view-toggle-btn active" aria-pressed="true" title="Vista en cuadrícula">
-              <svg class="view-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
-                <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
+              <svg class="icon-svg view-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1"/>
+                <rect x="14" y="3" width="7" height="7" rx="1"/>
+                <rect x="3" y="14" width="7" height="7" rx="1"/>
+                <rect x="14" y="14" width="7" height="7" rx="1"/>
               </svg>
               <span class="view-toggle-label">Cuadrícula</span>
             </button>
             <button type="button" id="viewListBtn" class="view-toggle-btn" aria-pressed="false" title="Vista en lista">
-              <svg class="view-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <svg class="icon-svg view-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M8 6h13M8 12h13M8 18h13M3 6h1.5M3 12h1.5M3 18h1.5"/>
               </svg>
               <span class="view-toggle-label">Lista</span>
@@ -196,8 +212,8 @@
       </div>
 
       <div id="emptyState" class="empty-state hidden">
-        <p class="empty-title">No encontramos ese producto</p>
-        <p class="empty-text">Intenta con otro nombre o presiona el botón para ver todos los artículos.</p>
+        <p class="empty-title">Sin coincidencias</p>
+        <p class="empty-text">Intenta con otro nombre o muestra todos los artículos</p>
         <button type="button" id="resetFiltersBtn" class="btn btn-primary">Ver todos los artículos</button>
       </div>
     </section>
@@ -218,8 +234,8 @@
       class="bottom-nav-btn active"
       aria-current="page"
     >
-      <svg class="bottom-nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-        <path d="M3 10.5 12 3l9 7.5V21H3V10.5Z"/>
+      <svg class="icon-svg bottom-nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5Z"/>
         <path d="M9 21v-6h6v6"/>
       </svg>
       <span class="bottom-nav-label">Inicio</span>
@@ -230,11 +246,11 @@
       id="tabCatalogBtn"
       class="bottom-nav-btn"
     >
-      <svg class="bottom-nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-        <rect x="3" y="3" width="7" height="7"/>
-        <rect x="14" y="3" width="7" height="7"/>
-        <rect x="3" y="14" width="7" height="7"/>
-        <rect x="14" y="14" width="7" height="7"/>
+      <svg class="icon-svg bottom-nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7" rx="1"/>
+        <rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/>
+        <rect x="14" y="14" width="7" height="7" rx="1"/>
       </svg>
       <span class="bottom-nav-label">Catálogo</span>
     </button>
@@ -255,9 +271,13 @@
               aria-haspopup="true"
               aria-expanded="false"
               aria-label="Opciones del producto"
-              title="Más opciones"
+              title="Opciones"
             >
-              ⋮
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <circle cx="12" cy="5" r="1.25" fill="currentColor" stroke="none"/>
+                <circle cx="12" cy="12" r="1.25" fill="currentColor" stroke="none"/>
+                <circle cx="12" cy="19" r="1.25" fill="currentColor" stroke="none"/>
+              </svg>
             </button>
             <div id="detailDropdownMenu" class="detail-dropdown hidden" role="menu">
               <button type="button" id="detailEditBtn" class="dropdown-item" role="menuitem">
@@ -269,21 +289,23 @@
             </div>
           </div>
           <button type="button" id="closeDetailModalBtn" class="btn btn-secondary btn-icon-only" aria-label="Cerrar">
-            ✕
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12"/>
+            </svg>
           </button>
         </div>
       </div>
 
       <div class="detail-modal-body">
         <div class="detail-image-wrap">
-          <img id="detailImage" src="" alt="" class="detail-image" referrerpolicy="no-referrer">
+          <img id="detailImage" src="img/arroz.jpg" alt="Producto" class="detail-image" referrerpolicy="no-referrer">
         </div>
         <div class="detail-info">
           <h2 id="detailName" class="detail-name"></h2>
           <p id="detailUnit" class="detail-unit"></p>
           <div id="detailPrice" class="detail-price"></div>
           <button type="button" id="detailQuickEditBtn" class="btn btn-secondary detail-quick-edit-btn">
-            Editar precio / datos
+            Editar producto
           </button>
         </div>
       </div>
@@ -297,7 +319,9 @@
       <div class="modal-header">
         <h2 id="productModalTitle" class="modal-title">Nuevo producto</h2>
         <button type="button" id="closeModalBtn" class="btn btn-secondary btn-icon-only" aria-label="Cerrar ventana">
-          ✕
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
         </button>
       </div>
 
@@ -305,12 +329,12 @@
         <input type="hidden" id="productIdInput">
 
         <div class="form-group">
-          <label for="productNameInput" class="form-label">Nombre del producto *</label>
+          <label for="productNameInput" class="form-label">Nombre *</label>
           <input
             type="text"
             id="productNameInput"
             class="form-input"
-            placeholder="Ej. Gaseosa Limón"
+            placeholder="Gaseosa Limón"
             required
           >
         </div>
@@ -322,7 +346,7 @@
               type="number"
               id="productPriceInput"
               class="form-input"
-              placeholder="Ej. 3.50"
+              placeholder="3.50"
               step="0.01"
               min="0"
               required
@@ -338,17 +362,17 @@
         </div>
 
         <div class="form-group">
-          <label for="productUnitInput" class="form-label">Presentación o detalle (opcional)</label>
+          <label for="productUnitInput" class="form-label">Presentación (opcional)</label>
           <input
             type="text"
             id="productUnitInput"
             class="form-input"
-            placeholder="Ej. Botella de 1.5 Litros"
+            placeholder="Botella de 1.5 litros"
           >
         </div>
 
         <div class="form-group">
-          <span class="form-label">Imagen del producto (opcional)</span>
+          <span class="form-label">Imagen (opcional)</span>
           <div class="photo-source-tabs" role="tablist" aria-label="Cómo agregar la imagen">
             <button
               type="button"
@@ -385,7 +409,7 @@
                 type="text"
                 id="imageSearchInput"
                 class="form-input"
-                placeholder="Ej. Inca Kola, Oreo, Vino Tabernero..."
+                placeholder="Inca Kola 1.5 L"
                 autocomplete="off"
               >
               <button type="button" id="runImageSearchBtn" class="btn btn-primary btn-compact">
@@ -393,7 +417,7 @@
               </button>
             </div>
             <p id="imageSearchStatus" class="field-hint">
-              Busca y elige una imagen para guardar solo su enlace ligero.
+              Elige una miniatura para guardar solo su enlace
             </p>
             <div id="imageSearchResults" class="image-search-grid hidden" role="listbox" aria-label="Resultados de imágenes"></div>
             <a
@@ -403,7 +427,10 @@
               target="_blank"
               rel="noopener noreferrer"
             >
-              ¿No aparece? Abrir búsqueda en Google Imágenes →
+              <span>Buscar en Google Imágenes</span>
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17 17 7M7 7h10v10"/>
+              </svg>
             </a>
           </div>
 
@@ -412,10 +439,10 @@
               type="url"
               id="productPhotoUrlInput"
               class="form-input"
-              placeholder="https://ejemplo.com/imagen-producto.jpg"
+              placeholder="https://ejemplo.com/imagen.jpg"
               autocomplete="off"
             >
-            <p class="field-hint">Más ligero: guarda solo el enlace de la imagen en la base de datos.</p>
+            <p class="field-hint">Guarda solo la URL directa para mantener ligera la base de datos</p>
           </div>
 
           <div id="photoFilePanel" class="photo-mode-panel hidden" role="tabpanel">
@@ -425,11 +452,11 @@
               class="form-file-input"
               accept="image/*"
             >
-            <p class="field-hint">Comprime y guarda la foto en Firestore (ideal si no existe en internet).</p>
+            <p class="field-hint">Comprime y guarda la foto cuando no existe en línea</p>
           </div>
 
           <div id="photoPreviewWrap" class="photo-preview-wrap hidden">
-            <img id="photoPreviewImg" src="" alt="Vista previa" class="photo-preview-img" referrerpolicy="no-referrer">
+            <img id="photoPreviewImg" src="img/arroz.jpg" alt="Vista previa" class="photo-preview-img" referrerpolicy="no-referrer">
             <div class="photo-preview-info">
               <span id="photoPreviewMeta" class="photo-preview-meta"></span>
               <span id="photoPreviewError" class="photo-preview-error hidden"></span>
@@ -451,33 +478,31 @@
     <div class="modal-backdrop" id="categoriesModalBackdrop"></div>
     <div class="modal-panel">
       <div class="modal-header">
-        <h2 id="categoriesModalTitle" class="modal-title">Modificar categorías</h2>
+        <h2 id="categoriesModalTitle" class="modal-title">Categorías</h2>
         <button type="button" id="closeCategoriesModalBtn" class="btn btn-secondary btn-icon-only" aria-label="Cerrar ventana">
-          ✕
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
         </button>
       </div>
 
       <div class="modal-form">
         <form id="categoryForm" class="category-add-form">
           <input type="hidden" id="categoryEditIdInput">
+          <input type="hidden" id="categoryEmojiInput" value="">
           <div class="category-form-row">
-            <input
-              type="text"
-              id="categoryEmojiInput"
-              class="form-input category-emoji-input"
-              value="🏷️"
-              maxlength="4"
-              aria-label="Ícono o emoji"
-            >
             <input
               type="text"
               id="categoryNameInput"
               class="form-input"
-              placeholder="Nueva categoría (ej. Panadería, Limpieza...)"
+              placeholder="Nombre de la categoría"
               required
             >
             <button type="submit" id="saveCategoryBtn" class="btn btn-primary">
-              + Añadir
+              <svg id="saveCategoryBtnIcon" class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>
+              <span id="saveCategoryBtnLabel">Añadir</span>
             </button>
           </div>
           <button type="button" id="cancelCategoryEditBtn" class="btn btn-secondary btn-compact hidden">
@@ -497,14 +522,14 @@
     <div class="modal-backdrop" id="deleteModalBackdrop"></div>
     <div class="modal-panel modal-panel-sm">
       <div class="modal-header">
-        <h2 id="deleteModalTitle" class="modal-title">¿Eliminar producto?</h2>
+        <h2 id="deleteModalTitle" class="modal-title">Eliminar producto</h2>
       </div>
       <div class="modal-body-text">
         <p id="deleteModalMessage">¿Está seguro de que desea eliminar este producto?</p>
       </div>
       <div class="modal-actions modal-actions-padded">
-        <button type="button" id="cancelDeleteBtn" class="btn btn-secondary">No, cancelar</button>
-        <button type="button" id="confirmDeleteBtn" class="btn btn-danger">Sí, eliminar</button>
+        <button type="button" id="cancelDeleteBtn" class="btn btn-secondary">Cancelar</button>
+        <button type="button" id="confirmDeleteBtn" class="btn btn-danger">Eliminar</button>
       </div>
     </div>
   </div>
@@ -513,7 +538,7 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
-  <script src="catalog-data.js?v=15" defer></script>
-  <script src="app.js?v=15" defer></script>
+  <script src="catalog-data.js?v=16" defer></script>
+  <script src="app.js?v=17" defer></script>
 </body>
 </html>
