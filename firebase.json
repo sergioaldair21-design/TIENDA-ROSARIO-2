@@ -11,7 +11,9 @@
       "firestore.indexes.json",
       "**/.*",
       "**/node_modules/**",
-      "server.js"
+      "server.js",
+      "resumen_tecnico_tienda_rosario.md",
+      "Tienda Rosario Final/**"
     ],
     "headers": [
       {
