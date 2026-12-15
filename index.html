@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f6f0">
+  <title>Tienda Rosario | Catálogo de productos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=16">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <h1 class="brand-title">Tienda Rosario</h1>
+      </div>
+
+      <!-- Navegación superior en PC -->
+      <nav class="desktop-nav" aria-label="Navegación principal en computadora">
+        <button
+          type="button"
+          id="desktopTabHomeBtn"
+          class="desktop-nav-btn active"
+          aria-current="page"
+        >
+          Inicio
+        </button>
+        <button
+          type="button"
+          id="desktopTabCatalogBtn"
+          class="desktop-nav-btn"
+        >
+          Catálogo
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          id="printCatalogBtn"
+          class="btn btn-secondary btn-compact"
+          title="Imprimir o guardar catálogo en PDF"
+        >
+          <svg class="btn-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+            <rect x="6" y="14" width="12" height="7"/>
+          </svg>
+          <span class="btn-label">PDF</span>
+        </button>
+        <button
+          type="button"
+          id="textSizeBtn"
+          class="btn btn-secondary btn-compact"
+          aria-pressed="false"
+          title="Cambiar tamaño de letra"
+        >
+          <span class="btn-label">Letra grande</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Encabezado visible solo al imprimir o guardar como PDF -->
+    <div class="print-only-header">
+      <h1>Tienda Rosario — Catálogo de productos</h1>
+      <p id="printDateLine">Precios en soles peruanos (S/)</p>
+    </div>
+
+    <!-- VISTA 1: INICIO -->
+    <section id="viewHome" class="view-section" aria-label="Inicio">
+      <div class="home-section-header">
+        <h2 class="section-heading">Categorías</h2>
+        <div class="home-header-actions">
+          <button type="button" id="heroExploreBtn" class="btn btn-secondary btn-compact">
+            Ver catálogo
+          </button>
+          <button type="button" id="homeAddProductBtn" class="btn btn-primary btn-compact">
+            + Nuevo producto
+          </button>
+          <button type="button" id="manageCategoriesHomeBtn" class="btn btn-secondary btn-compact">
+            Modificar categorías
+          </button>
+        </div>
+      </div>
+
+      <div id="homeCategoriesGrid" class="home-categories-grid">
+        <!-- Tarjetas de categorías generadas desde app.js -->
+      </div>
+    </section>
+
+    <!-- VISTA 2: TODOS LOS ARTÍCULOS -->
+    <section id="viewCatalog" class="view-section hidden" aria-label="Todos los artículos">
+      <div class="catalog-heading-row">
+        <h2 class="catalog-heading-title">Productos</h2>
+        <div class="catalog-heading-actions">
+          <div class="search-box">
+            <label for="searchInput" class="sr-only">Buscar producto por nombre</label>
+            <span class="search-icon" aria-hidden="true"></span>
+            <input
+              type="search"
+              id="searchInput"
+              class="search-input"
+              placeholder="Buscar producto (ej. gaseosa, arroz...)"
+              autocomplete="off"
+            >
+            <kbd id="searchShortcutHint" class="search-kbd" aria-hidden="true">/</kbd>
+            <button
+              type="button"
+              id="clearSearchBtn"
+              class="clear-search-btn hidden"
+              aria-label="Borrar búsqueda"
+            >
+              Limpiar
+            </button>
+          </div>
+
+          <div class="manage-bar">
+            <button type="button" id="toggleSelectModeBtn" class="btn btn-secondary" aria-pressed="false">
+              Seleccionar
+            </button>
+            <button type="button" id="addProductBtn" class="btn btn-primary">
+              + Nuevo producto
+            </button>
+            <button type="button" id="manageCategoriesCatalogBtn" class="btn btn-secondary">
+              Categorías
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="categories-section">
+        <nav class="categories" id="categoryButtons" aria-label="Filtrar por categoría">
+          <button type="button" class="category-btn active" data-category="Todas">Todas</button>
+          <button type="button" class="category-btn" data-category="Gaseosas">Gaseosas</button>
+          <button type="button" class="category-btn" data-category="Galletas">Galletas</button>
+          <button type="button" class="category-btn" data-category="Golosinas">Golosinas</button>
+          <button type="button" class="category-btn" data-category="Bebidas alcohólicas">Bebidas alcohólicas</button>
+          <button type="button" class="category-btn" data-category="Abarrotes">Abarrotes</button>
+          <button type="button" class="category-btn" data-category="Lácteos y Pan">Lácteos y Pan</button>
+        </nav>
+      </div>
+
+      <div class="results-bar">
+        <p id="resultsCount" class="results-count">Mostrando productos</p>
+        <div class="catalog-controls">
+          <label for="sortSelect" class="sr-only">Ordenar productos</label>
+          <select id="sortSelect" class="sort-select" aria-label="Ordenar productos">
+            <option value="category">Orden: Categoría</option>
+            <option value="price-asc">Precio: Menor a mayor</option>
+            <option value="price-desc">Precio: Mayor a menor</option>
+            <option value="name-asc">Nombre: A – Z</option>
+          </select>
+
+          <div class="view-toggle" role="group" aria-label="Modo de visualización">
+            <button type="button" id="viewGridBtn" class="view-toggle-btn active" aria-pressed="true" title="Vista en cuadrícula">
+              <svg class="view-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
+              </svg>
+              <span class="view-toggle-label">Cuadrícula</span>
+            </button>
+            <button type="button" id="viewListBtn" class="view-toggle-btn" aria-pressed="false" title="Vista en lista">
+              <svg class="view-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <path d="M8 6h13M8 12h13M8 18h13M3 6h1.5M3 12h1.5M3 18h1.5"/>
+              </svg>
+              <span class="view-toggle-label">Lista</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="bulkSelectBar" class="bulk-select-bar hidden" role="region" aria-label="Selección múltiple">
+        <span id="bulkSelectCount" class="bulk-select-count">0 seleccionados</span>
+        <div class="bulk-select-actions">
+          <button type="button" id="selectAllVisibleBtn" class="btn btn-secondary btn-compact">
+            Seleccionar visibles
+          </button>
+          <button type="button" id="clearSelectionBtn" class="btn btn-secondary btn-compact">
+            Deseleccionar
+          </button>
+          <button type="button" id="bulkDeleteBtn" class="btn btn-danger btn-compact" disabled>
+            Eliminar seleccionados
+          </button>
+          <button type="button" id="exitSelectModeBtn" class="btn btn-secondary btn-compact">
+            Listo
+          </button>
+        </div>
+      </div>
+
+      <div id="catalogContainer" class="catalog-container">
+        <!-- Categorías y productos desde app.js -->
+      </div>
+
+      <div id="emptyState" class="empty-state hidden">
+        <p class="empty-title">No encontramos ese producto</p>
+        <p class="empty-text">Intenta con otro nombre o presiona el botón para ver todos los artículos.</p>
+        <button type="button" id="resetFiltersBtn" class="btn btn-primary">Ver todos los artículos</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-brand">Tienda Rosario</span>
+      <p class="footer-note">Precios en soles peruanos (S/)</p>
+    </div>
+  </footer>
+
+  <!-- BARRA DE PESTAÑAS INFERIOR (Visible en celular / tablet) -->
+  <nav class="bottom-nav" aria-label="Navegación principal en celular">
+    <button
+      type="button"
+      id="tabHomeBtn"
+      class="bottom-nav-btn active"
+      aria-current="page"
+    >
+      <svg class="bottom-nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+        <path d="M3 10.5 12 3l9 7.5V21H3V10.5Z"/>
+        <path d="M9 21v-6h6v6"/>
+      </svg>
+      <span class="bottom-nav-label">Inicio</span>
+    </button>
+
+    <button
+      type="button"
+      id="tabCatalogBtn"
+      class="bottom-nav-btn"
+    >
+      <svg class="bottom-nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7"/>
+        <rect x="14" y="3" width="7" height="7"/>
+        <rect x="3" y="14" width="7" height="7"/>
+        <rect x="14" y="14" width="7" height="7"/>
+      </svg>
+      <span class="bottom-nav-label">Catálogo</span>
+    </button>
+  </nav>
+
+  <!-- MODAL DETALLE DE PRODUCTO (Al tocar cualquier producto) -->
+  <div id="productDetailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="detailName">
+    <div class="modal-backdrop" id="detailModalBackdrop"></div>
+    <div class="modal-panel modal-panel-detail">
+      <div class="modal-header detail-modal-header">
+        <span id="detailCategoryBadge" class="detail-category-badge">Categoría</span>
+        <div class="detail-header-actions">
+          <div class="more-menu-wrap">
+            <button
+              type="button"
+              id="detailMoreBtn"
+              class="btn btn-secondary btn-icon-only"
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-label="Opciones del producto"
+              title="Más opciones"
+            >
+              ⋮
+            </button>
+            <div id="detailDropdownMenu" class="detail-dropdown hidden" role="menu">
+              <button type="button" id="detailEditBtn" class="dropdown-item" role="menuitem">
+                Editar producto
+              </button>
+              <button type="button" id="detailDeleteBtn" class="dropdown-item dropdown-item-danger" role="menuitem">
+                Eliminar producto
+              </button>
+            </div>
+          </div>
+          <button type="button" id="closeDetailModalBtn" class="btn btn-secondary btn-icon-only" aria-label="Cerrar">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div class="detail-modal-body">
+        <div class="detail-image-wrap">
+          <img id="detailImage" src="" alt="" class="detail-image" referrerpolicy="no-referrer">
+        </div>
+        <div class="detail-info">
+          <h2 id="detailName" class="detail-name"></h2>
+          <p id="detailUnit" class="detail-unit"></p>
+          <div id="detailPrice" class="detail-price"></div>
+          <button type="button" id="detailQuickEditBtn" class="btn btn-secondary detail-quick-edit-btn">
+            Editar precio / datos
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PARA AÑADIR / EDITAR PRODUCTO -->
+  <div id="productModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="productModalTitle">
+    <div class="modal-backdrop" id="productModalBackdrop"></div>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="productModalTitle" class="modal-title">Nuevo producto</h2>
+        <button type="button" id="closeModalBtn" class="btn btn-secondary btn-icon-only" aria-label="Cerrar ventana">
+          ✕
+        </button>
+      </div>
+
+      <form id="productForm" class="modal-form">
+        <input type="hidden" id="productIdInput">
+
+        <div class="form-group">
+          <label for="productNameInput" class="form-label">Nombre del producto *</label>
+          <input
+            type="text"
+            id="productNameInput"
+            class="form-input"
+            placeholder="Ej. Gaseosa Limón"
+            required
+          >
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="productPriceInput" class="form-label">Precio (S/) *</label>
+            <input
+              type="number"
+              id="productPriceInput"
+              class="form-input"
+              placeholder="Ej. 3.50"
+              step="0.01"
+              min="0"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="productCategoryInput" class="form-label">Categoría *</label>
+            <select id="productCategoryInput" class="form-input" required>
+              <!-- Opciones dinámicas desde app.js -->
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="productUnitInput" class="form-label">Presentación o detalle (opcional)</label>
+          <input
+            type="text"
+            id="productUnitInput"
+            class="form-input"
+            placeholder="Ej. Botella de 1.5 Litros"
+          >
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">Imagen del producto (opcional)</span>
+          <div class="photo-source-tabs" role="tablist" aria-label="Cómo agregar la imagen">
+            <button
+              type="button"
+              id="photoModeSearchBtn"
+              class="photo-source-tab active"
+              role="tab"
+              aria-selected="true"
+            >
+              Buscar imagen
+            </button>
+            <button
+              type="button"
+              id="photoModeUrlBtn"
+              class="photo-source-tab"
+              role="tab"
+              aria-selected="false"
+            >
+              Enlace URL
+            </button>
+            <button
+              type="button"
+              id="photoModeFileBtn"
+              class="photo-source-tab"
+              role="tab"
+              aria-selected="false"
+            >
+              Subir foto
+            </button>
+          </div>
+
+          <div id="photoSearchPanel" class="photo-mode-panel" role="tabpanel">
+            <div class="photo-search-row">
+              <input
+                type="text"
+                id="imageSearchInput"
+                class="form-input"
+                placeholder="Ej. Inca Kola, Oreo, Vino Tabernero..."
+                autocomplete="off"
+              >
+              <button type="button" id="runImageSearchBtn" class="btn btn-primary btn-compact">
+                Buscar
+              </button>
+            </div>
+            <p id="imageSearchStatus" class="field-hint">
+              Busca y elige una imagen para guardar solo su enlace ligero.
+            </p>
+            <div id="imageSearchResults" class="image-search-grid hidden" role="listbox" aria-label="Resultados de imágenes"></div>
+            <a
+              id="googleImagesLink"
+              class="text-link-subtle"
+              href="https://www.google.com/search?tbm=isch"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              ¿No aparece? Abrir búsqueda en Google Imágenes →
+            </a>
+          </div>
+
+          <div id="photoUrlPanel" class="photo-mode-panel hidden" role="tabpanel">
+            <input
+              type="url"
+              id="productPhotoUrlInput"
+              class="form-input"
+              placeholder="https://ejemplo.com/imagen-producto.jpg"
+              autocomplete="off"
+            >
+            <p class="field-hint">Más ligero: guarda solo el enlace de la imagen en la base de datos.</p>
+          </div>
+
+          <div id="photoFilePanel" class="photo-mode-panel hidden" role="tabpanel">
+            <input
+              type="file"
+              id="productPhotoInput"
+              class="form-file-input"
+              accept="image/*"
+            >
+            <p class="field-hint">Comprime y guarda la foto en Firestore (ideal si no existe en internet).</p>
+          </div>
+
+          <div id="photoPreviewWrap" class="photo-preview-wrap hidden">
+            <img id="photoPreviewImg" src="" alt="Vista previa" class="photo-preview-img" referrerpolicy="no-referrer">
+            <div class="photo-preview-info">
+              <span id="photoPreviewMeta" class="photo-preview-meta"></span>
+              <span id="photoPreviewError" class="photo-preview-error hidden"></span>
+            </div>
+            <button type="button" id="removePhotoBtn" class="btn btn-secondary btn-compact">Quitar</button>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="cancelFormBtn" class="btn btn-secondary">Cancelar</button>
+          <button type="submit" id="saveProductBtn" class="btn btn-primary">Guardar producto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PARA GESTIONAR CATEGORÍAS -->
+  <div id="categoriesModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="categoriesModalTitle">
+    <div class="modal-backdrop" id="categoriesModalBackdrop"></div>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="categoriesModalTitle" class="modal-title">Modificar categorías</h2>
+        <button type="button" id="closeCategoriesModalBtn" class="btn btn-secondary btn-icon-only" aria-label="Cerrar ventana">
+          ✕
+        </button>
+      </div>
+
+      <div class="modal-form">
+        <form id="categoryForm" class="category-add-form">
+          <input type="hidden" id="categoryEditIdInput">
+          <div class="category-form-row">
+            <input
+              type="text"
+              id="categoryEmojiInput"
+              class="form-input category-emoji-input"
+              value="🏷️"
+              maxlength="4"
+              aria-label="Ícono o emoji"
+            >
+            <input
+              type="text"
+              id="categoryNameInput"
+              class="form-input"
+              placeholder="Nueva categoría (ej. Panadería, Limpieza...)"
+              required
+            >
+            <button type="submit" id="saveCategoryBtn" class="btn btn-primary">
+              + Añadir
+            </button>
+          </div>
+          <button type="button" id="cancelCategoryEditBtn" class="btn btn-secondary btn-compact hidden">
+            Cancelar edición
+          </button>
+        </form>
+
+        <div id="categoriesManageList" class="categories-manage-list">
+          <!-- Lista de categorías editables -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMACIÓN PARA ELIMINAR -->
+  <div id="deleteModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-backdrop" id="deleteModalBackdrop"></div>
+    <div class="modal-panel modal-panel-sm">
+      <div class="modal-header">
+        <h2 id="deleteModalTitle" class="modal-title">¿Eliminar producto?</h2>
+      </div>
+      <div class="modal-body-text">
+        <p id="deleteModalMessage">¿Está seguro de que desea eliminar este producto?</p>
+      </div>
+      <div class="modal-actions modal-actions-padded">
+        <button type="button" id="cancelDeleteBtn" class="btn btn-secondary">No, cancelar</button>
+        <button type="button" id="confirmDeleteBtn" class="btn btn-danger">Sí, eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
+  <script src="catalog-data.js?v=15" defer></script>
+  <script src="app.js?v=15" defer></script>
+</body>
+</html>

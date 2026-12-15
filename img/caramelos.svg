@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <rect width="400" height="300" fill="#e9eddf"/>
+  <ellipse cx="200" cy="240" rx="104" ry="16" fill="#d6dec5"/>
+  <g transform="translate(135,148) rotate(-18)">
+    <rect x="-32" y="-18" width="64" height="36" rx="18" fill="#e63946"/>
+    <polygon points="-32,0 -50,-14 -50,14" fill="#ff758f"/>
+    <polygon points="32,0 50,-14 50,14" fill="#ff758f"/>
+  </g>
+  <g transform="translate(245,135) rotate(15)">
+    <rect x="-32" y="-18" width="64" height="36" rx="18" fill="#2a9d8f"/>
+    <polygon points="-32,0 -50,-14 -50,14" fill="#64dfdf"/>
+    <polygon points="32,0 50,-14 50,14" fill="#64dfdf"/>
+  </g>
+  <g transform="translate(198,196) rotate(4)">
+    <rect x="-34" y="-19" width="68" height="38" rx="19" fill="#f4a261"/>
+    <polygon points="-34,0 -52,-15 -52,15" fill="#ffd166"/>
+    <polygon points="34,0 52,-15 52,15" fill="#ffd166"/>
+  </g>
+  <circle cx="195" cy="112" r="22" fill="#9b5de5"/>
+  <circle cx="188" cy="105" r="6" fill="rgba(255,255,255,0.4)"/>
+</svg>
