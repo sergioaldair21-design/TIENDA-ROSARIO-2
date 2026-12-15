@@ -3,12 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f7f6f0">
+  <meta name="theme-color" id="themeColorMeta" content="#f7f6f0">
   <title>Tienda Rosario | Catálogo de productos</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('tr_theme');
+        var dark = saved === 'dark' || (saved !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        var meta = document.getElementById('themeColorMeta');
+        if (meta) meta.setAttribute('content', dark ? '#151816' : '#f7f6f0');
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=19">
+  <link rel="stylesheet" href="styles.css?v=20">
 </head>
 <body>
   <header class="site-header">
@@ -53,16 +64,52 @@
             <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
             <rect x="6" y="14" width="12" height="8" rx="1"/>
           </svg>
-          <span class="btn-label">PDF</span>
+          <span class="btn-label pdf-btn-label">PDF</span>
         </button>
         <button
           type="button"
           id="textSizeBtn"
-          class="btn btn-secondary btn-compact"
+          class="btn btn-secondary btn-icon-only text-size-btn"
           aria-pressed="false"
-          title="Cambiar tamaño de letra"
+          aria-label="Cambiar tamaño de letra"
+          title="Aumentar tamaño de letra"
         >
-          <span class="btn-label">Letra grande</span>
+          <span class="text-size-glyph" aria-hidden="true">
+            <span class="glyph-sm">A</span><span class="glyph-lg">A</span>
+          </span>
+        </button>
+        <button
+          type="button"
+          id="themeToggleBtn"
+          class="btn btn-secondary btn-icon-only"
+          aria-pressed="false"
+          aria-label="Cambiar a modo oscuro"
+          title="Modo oscuro"
+        >
+          <svg class="icon-svg theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+          <svg class="icon-svg theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2M20 12h2m-15.66 5.66-1.41 1.41m14.14-14.14-1.41 1.41"/>
+          </svg>
+        </button>
+        <button
+          type="button"
+          id="adminToggleBtn"
+          class="btn btn-secondary btn-icon-only"
+          aria-pressed="false"
+          aria-label="Modo administrador"
+          title="Modo administrador"
+        >
+          <svg class="icon-svg admin-icon-locked" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <svg class="icon-svg admin-icon-unlocked" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2"/>
+            <path d="M7 11V7a5 5 0 0 1 9.9-1"/>
+          </svg>
         </button>
       </div>
     </div>
@@ -79,12 +126,9 @@
     <section id="viewHome" class="view-section" aria-label="Inicio">
       <div class="home-section-header">
         <h2 class="section-heading">Categorías</h2>
-        <div class="home-header-actions">
-          <button type="button" id="heroExploreBtn" class="btn btn-secondary btn-compact">
-            Ver catálogo
-          </button>
+        <div class="home-header-actions admin-only">
           <button type="button" id="manageCategoriesHomeBtn" class="btn btn-secondary btn-compact">
-            Categorías
+            Editar categorías
           </button>
           <button type="button" id="homeAddProductBtn" class="btn btn-primary btn-compact">
             <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -129,12 +173,12 @@
             </button>
           </div>
 
-          <div class="manage-bar">
+          <div class="manage-bar admin-only">
             <button type="button" id="toggleSelectModeBtn" class="btn btn-secondary" aria-pressed="false">
               Seleccionar
             </button>
             <button type="button" id="manageCategoriesCatalogBtn" class="btn btn-secondary">
-              Categorías
+              Editar categorías
             </button>
             <button type="button" id="addProductBtn" class="btn btn-primary">
               <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -263,7 +307,7 @@
       <div class="modal-header detail-modal-header">
         <span id="detailCategoryBadge" class="detail-category-badge">Categoría</span>
         <div class="detail-header-actions">
-          <div class="more-menu-wrap">
+          <div class="more-menu-wrap admin-only">
             <button
               type="button"
               id="detailMoreBtn"
@@ -304,7 +348,7 @@
           <h2 id="detailName" class="detail-name"></h2>
           <p id="detailUnit" class="detail-unit"></p>
           <div id="detailPrice" class="detail-price"></div>
-          <button type="button" id="detailQuickEditBtn" class="btn btn-secondary detail-quick-edit-btn">
+          <button type="button" id="detailQuickEditBtn" class="btn btn-secondary detail-quick-edit-btn admin-only">
             Editar producto
           </button>
         </div>
@@ -534,11 +578,133 @@
     </div>
   </div>
 
+  <!-- MODAL MODO ADMINISTRADOR -->
+  <div id="adminModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="modal-backdrop" id="adminModalBackdrop"></div>
+    <div class="modal-panel modal-panel-sm">
+      <div class="modal-header">
+        <h2 id="adminModalTitle" class="modal-title">Modo administrador</h2>
+        <button type="button" id="closeAdminModalBtn" class="btn btn-secondary btn-icon-only" aria-label="Cerrar ventana">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="adminLoginView" class="modal-form">
+        <div class="admin-method-tabs" role="tablist" aria-label="Método de acceso">
+          <button
+            type="button"
+            id="adminMethodEmailBtn"
+            class="admin-method-tab active"
+            role="tab"
+            aria-selected="true"
+          >
+            Correo y clave
+          </button>
+          <button
+            type="button"
+            id="adminMethodPinBtn"
+            class="admin-method-tab"
+            role="tab"
+            aria-selected="false"
+          >
+            PIN rápido
+          </button>
+        </div>
+
+        <form id="adminEmailForm" class="admin-auth-panel">
+          <div class="form-group">
+            <label for="adminEmailInput" class="form-label">Correo electrónico</label>
+            <input
+              type="email"
+              id="adminEmailInput"
+              class="form-input"
+              placeholder="admin@tiendarosario.com"
+              autocomplete="email"
+              required
+            >
+          </div>
+          <div class="form-group">
+            <label for="adminPasswordInput" class="form-label">Contraseña</label>
+            <input
+              type="password"
+              id="adminPasswordInput"
+              class="form-input"
+              placeholder="Contraseña"
+              autocomplete="current-password"
+              required
+            >
+          </div>
+          <p id="adminEmailError" class="admin-form-error hidden" role="alert"></p>
+          <p class="field-hint">Inicia sesión con tu cuenta de Firebase Auth</p>
+          <div class="modal-actions">
+            <button type="submit" id="adminEmailSubmitBtn" class="btn btn-primary">Iniciar sesión</button>
+          </div>
+        </form>
+
+        <form id="adminPinForm" class="admin-auth-panel hidden">
+          <div class="form-group">
+            <label for="adminPinInput" class="form-label">PIN de administrador</label>
+            <input
+              type="password"
+              id="adminPinInput"
+              class="form-input"
+              inputmode="numeric"
+              maxlength="8"
+              placeholder="Ingresa el PIN"
+              autocomplete="off"
+              required
+            >
+          </div>
+          <p id="adminPinError" class="admin-form-error hidden" role="alert"></p>
+          <p class="field-hint">Acceso rápido en este navegador</p>
+          <div class="modal-actions">
+            <button type="submit" id="adminPinSubmitBtn" class="btn btn-primary">Desbloquear</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="adminSessionView" class="modal-form hidden">
+        <div class="admin-session-card">
+          <span class="admin-session-badge">Sesión activa</span>
+          <p id="adminSessionInfo" class="admin-session-detail">Modo administrador habilitado</p>
+        </div>
+
+        <form id="adminChangePinForm" class="admin-auth-panel">
+          <div class="form-group">
+            <label for="adminNewPinInput" class="form-label">Cambiar PIN rápido</label>
+            <div class="admin-pin-change-row">
+              <input
+                type="password"
+                id="adminNewPinInput"
+                class="form-input"
+                inputmode="numeric"
+                minlength="4"
+                maxlength="8"
+                placeholder="Nuevo PIN (4 a 8 dígitos)"
+                autocomplete="new-password"
+                required
+              >
+              <button type="submit" id="adminSavePinBtn" class="btn btn-secondary">Guardar PIN</button>
+            </div>
+          </div>
+          <p id="adminChangePinMsg" class="field-hint hidden"></p>
+        </form>
+
+        <div class="modal-actions">
+          <button type="button" id="adminLogoutBtn" class="btn btn-danger-outline">Cerrar modo administrador</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
 
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
   <script src="catalog-data.js?v=16" defer></script>
-  <script src="app.js?v=17" defer></script>
+  <script src="app.js?v=18" defer></script>
 </body>
 </html>

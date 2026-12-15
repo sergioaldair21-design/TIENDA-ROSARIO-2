@@ -8,6 +8,7 @@ const firebaseConfig = {
 };
 
 let db = null;
+let auth = null;
 let productosRef = null;
 let categoriasRef = null;
 
@@ -18,6 +19,9 @@ try {
     }
     db = firebase.firestore();
     db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+    if (typeof firebase.auth === 'function') {
+      auth = firebase.auth();
+    }
     productosRef = db.collection('productos');
     categoriasRef = db.collection('categorias');
   }
@@ -90,9 +94,13 @@ const STORAGE_KEYS = {
   viewMode: 'tr_view_mode',
   sortBy: 'tr_sort_by',
   largeText: 'tr_large_text',
+  theme: 'tr_theme',
+  adminPinHash: 'tr_admin_pin_hash',
   categoriesCache: 'tr_categories_cache',
   productsCache: 'tr_products_cache'
 };
+const ADMIN_PIN_SESSION_KEY = 'tr_admin_pin_ok';
+const DEFAULT_ADMIN_PIN = '2026';
 
 function readStorage(key, fallback = null) {
   try {
@@ -186,6 +194,10 @@ let urlInputDebounceTimer = null;
 let activeImageSearchController = null;
 let isSelectMode = false;
 const selectedProductIds = new Set();
+let isAdmin = false;
+let adminAuthMethod = '';
+let adminUserEmail = '';
+let activeAdminTab = 'email';
 
 // Views & Tabs
 const viewHome = document.getElementById('viewHome');
@@ -197,9 +209,35 @@ const desktopTabCatalogBtn = document.getElementById('desktopTabCatalogBtn');
 
 // Home elements
 const homeCategoriesGrid = document.getElementById('homeCategoriesGrid');
-const heroExploreBtn = document.getElementById('heroExploreBtn');
 const homeAddProductBtn = document.getElementById('homeAddProductBtn');
 const manageCategoriesHomeBtn = document.getElementById('manageCategoriesHomeBtn');
+
+// Theme & Admin elements
+const themeToggleBtn = document.getElementById('themeToggleBtn');
+const themeColorMeta = document.getElementById('themeColorMeta');
+const adminToggleBtn = document.getElementById('adminToggleBtn');
+const adminModal = document.getElementById('adminModal');
+const adminModalBackdrop = document.getElementById('adminModalBackdrop');
+const closeAdminModalBtn = document.getElementById('closeAdminModalBtn');
+const adminLoginView = document.getElementById('adminLoginView');
+const adminMethodEmailBtn = document.getElementById('adminMethodEmailBtn');
+const adminMethodPinBtn = document.getElementById('adminMethodPinBtn');
+const adminEmailForm = document.getElementById('adminEmailForm');
+const adminEmailInput = document.getElementById('adminEmailInput');
+const adminPasswordInput = document.getElementById('adminPasswordInput');
+const adminEmailError = document.getElementById('adminEmailError');
+const adminEmailSubmitBtn = document.getElementById('adminEmailSubmitBtn');
+const adminPinForm = document.getElementById('adminPinForm');
+const adminPinInput = document.getElementById('adminPinInput');
+const adminPinError = document.getElementById('adminPinError');
+const adminPinSubmitBtn = document.getElementById('adminPinSubmitBtn');
+const adminSessionView = document.getElementById('adminSessionView');
+const adminSessionInfo = document.getElementById('adminSessionInfo');
+const adminChangePinForm = document.getElementById('adminChangePinForm');
+const adminNewPinInput = document.getElementById('adminNewPinInput');
+const adminSavePinBtn = document.getElementById('adminSavePinBtn');
+const adminChangePinMsg = document.getElementById('adminChangePinMsg');
+const adminLogoutBtn = document.getElementById('adminLogoutBtn');
 
 // Catalog elements
 const catalogContainer = document.getElementById('catalogContainer');
@@ -368,6 +406,7 @@ function updateBulkSelectionUi() {
 
 function toggleSelectMode(forceState) {
   const next = typeof forceState === 'boolean' ? forceState : !isSelectMode;
+  if (next && !isAdmin) return;
   isSelectMode = next;
   catalogContainer.classList.toggle('is-select-mode', isSelectMode);
   if (bulkSelectBar) {
@@ -771,6 +810,7 @@ function resetCategoryForm() {
 }
 
 function openCategoriesModal() {
+  if (!isAdmin) return;
   resetCategoryForm();
   renderCategoriesManageList();
   categoriesModal.classList.remove('hidden');
@@ -1197,6 +1237,7 @@ async function runImageSearch() {
 
 // Modal Añadir / Editar Producto
 function openProductModal(productToEdit = null) {
+  if (!isAdmin) return;
   productForm.reset();
   productPhotoInput.value = '';
   hasCustomImageSearch = false;
@@ -1299,6 +1340,7 @@ function closeProductDetailModal() {
 }
 
 function openDeleteModal(product) {
+  if (!isAdmin) return;
   productPendingDeleteId = product.id;
   deleteModalMessage.textContent = `¿Está seguro de que desea eliminar "${product.name}"?`;
   deleteModal.classList.remove('hidden');
@@ -1315,12 +1357,6 @@ tabHomeBtn.addEventListener('click', () => switchTab('home'));
 tabCatalogBtn.addEventListener('click', () => switchTab('catalog'));
 desktopTabHomeBtn.addEventListener('click', () => switchTab('home'));
 desktopTabCatalogBtn.addEventListener('click', () => switchTab('catalog'));
-if (heroExploreBtn) {
-  heroExploreBtn.addEventListener('click', () => {
-    setActiveCategory('Todas');
-    switchTab('catalog');
-  });
-}
 
 // Búsqueda, ordenamiento, vista y categorías
 searchInput.addEventListener('input', (event) => {
@@ -1399,12 +1435,334 @@ printCatalogBtn.addEventListener('click', () => {
   renderCatalog();
 });
 
+function syncTextSizeButton(isLarge) {
+  textSizeBtn.setAttribute('aria-pressed', String(isLarge));
+  const label = isLarge ? 'Restaurar tamaño normal' : 'Aumentar tamaño de letra';
+  textSizeBtn.setAttribute('title', label);
+  textSizeBtn.setAttribute('aria-label', label);
+}
+
 textSizeBtn.addEventListener('click', () => {
   const isLarge = document.body.classList.toggle('large-text');
-  textSizeBtn.setAttribute('aria-pressed', String(isLarge));
-  textSizeBtn.innerHTML = `<span class="btn-label">${isLarge ? 'Letra normal' : 'Letra grande'}</span>`;
+  syncTextSizeButton(isLarge);
   writeStorage(STORAGE_KEYS.largeText, isLarge ? '1' : '0');
 });
+
+// Modo claro / oscuro
+function getPreferredTheme() {
+  const saved = readStorage(STORAGE_KEYS.theme);
+  if (saved === 'dark' || saved === 'light') return saved;
+  if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    return 'dark';
+  }
+  return 'light';
+}
+
+function applyTheme(theme, persist = false) {
+  const next = theme === 'dark' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = next;
+  if (themeColorMeta) {
+    themeColorMeta.setAttribute('content', next === 'dark' ? '#151816' : '#f7f6f0');
+  }
+  if (themeToggleBtn) {
+    const isDark = next === 'dark';
+    themeToggleBtn.setAttribute('aria-pressed', String(isDark));
+    themeToggleBtn.setAttribute('title', isDark ? 'Modo claro' : 'Modo oscuro');
+    themeToggleBtn.setAttribute('aria-label', isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+  }
+  if (persist) {
+    writeStorage(STORAGE_KEYS.theme, next);
+  }
+}
+
+if (themeToggleBtn) {
+  themeToggleBtn.addEventListener('click', () => {
+    const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+    applyTheme(current === 'dark' ? 'light' : 'dark', true);
+  });
+}
+
+if (typeof window.matchMedia === 'function') {
+  const colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  const onSystemThemeChange = (event) => {
+    const saved = readStorage(STORAGE_KEYS.theme);
+    if (saved === 'dark' || saved === 'light') return;
+    applyTheme(event.matches ? 'dark' : 'light', false);
+  };
+  if (typeof colorSchemeQuery.addEventListener === 'function') {
+    colorSchemeQuery.addEventListener('change', onSystemThemeChange);
+  }
+}
+
+// Modo administrador dual (Firebase Auth + PIN rápido)
+async function hashPin(pin) {
+  const text = `tr-pin:${String(pin || '').trim()}`;
+  if (window.crypto && window.crypto.subtle && typeof TextEncoder !== 'undefined') {
+    const data = new TextEncoder().encode(text);
+    const digest = await window.crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+  }
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i += 1) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(16);
+}
+
+function syncAdminUi() {
+  document.body.classList.toggle('is-admin', isAdmin);
+  if (adminToggleBtn) {
+    adminToggleBtn.setAttribute('aria-pressed', String(isAdmin));
+    const label = isAdmin ? 'Administrador activo (opciones)' : 'Modo administrador';
+    adminToggleBtn.setAttribute('title', label);
+    adminToggleBtn.setAttribute('aria-label', label);
+  }
+  if (!isAdmin) {
+    if (isSelectMode) toggleSelectMode(false);
+    if (productModal && !productModal.classList.contains('hidden')) closeProductModal();
+    if (categoriesModal && !categoriesModal.classList.contains('hidden')) closeCategoriesModal();
+    if (deleteModal && !deleteModal.classList.contains('hidden')) closeDeleteModal();
+    if (detailDropdownMenu) detailDropdownMenu.classList.add('hidden');
+  }
+}
+
+function setAdminMethodTab(method) {
+  activeAdminTab = method === 'pin' ? 'pin' : 'email';
+  const isEmail = activeAdminTab === 'email';
+  if (adminMethodEmailBtn) {
+    adminMethodEmailBtn.classList.toggle('active', isEmail);
+    adminMethodEmailBtn.setAttribute('aria-selected', String(isEmail));
+  }
+  if (adminMethodPinBtn) {
+    adminMethodPinBtn.classList.toggle('active', !isEmail);
+    adminMethodPinBtn.setAttribute('aria-selected', String(!isEmail));
+  }
+  if (adminEmailForm) adminEmailForm.classList.toggle('hidden', !isEmail);
+  if (adminPinForm) adminPinForm.classList.toggle('hidden', isEmail);
+  if (adminEmailError) adminEmailError.classList.add('hidden');
+  if (adminPinError) adminPinError.classList.add('hidden');
+}
+
+function openAdminModal() {
+  if (!adminModal) return;
+  if (adminEmailError) adminEmailError.classList.add('hidden');
+  if (adminPinError) adminPinError.classList.add('hidden');
+  if (adminChangePinMsg) adminChangePinMsg.classList.add('hidden');
+
+  if (isAdmin) {
+    if (adminLoginView) adminLoginView.classList.add('hidden');
+    if (adminSessionView) adminSessionView.classList.remove('hidden');
+    if (adminSessionInfo) {
+      adminSessionInfo.textContent =
+        adminAuthMethod === 'email' && adminUserEmail
+          ? `Firebase Auth · ${adminUserEmail}`
+          : 'Acceso con PIN rápido en este navegador';
+    }
+    if (adminNewPinInput) adminNewPinInput.value = '';
+  } else {
+    if (adminSessionView) adminSessionView.classList.add('hidden');
+    if (adminLoginView) adminLoginView.classList.remove('hidden');
+    setAdminMethodTab(activeAdminTab);
+    if (adminPasswordInput) adminPasswordInput.value = '';
+    if (adminPinInput) adminPinInput.value = '';
+  }
+
+  adminModal.classList.remove('hidden');
+  if (!isAdmin) {
+    if (activeAdminTab === 'pin' && adminPinInput) adminPinInput.focus();
+    else if (adminEmailInput) adminEmailInput.focus();
+  }
+}
+
+function closeAdminModal() {
+  if (!adminModal) return;
+  adminModal.classList.add('hidden');
+}
+
+if (adminToggleBtn) {
+  adminToggleBtn.addEventListener('click', openAdminModal);
+}
+if (closeAdminModalBtn) {
+  closeAdminModalBtn.addEventListener('click', closeAdminModal);
+}
+if (adminModalBackdrop) {
+  adminModalBackdrop.addEventListener('click', closeAdminModal);
+}
+if (adminMethodEmailBtn) {
+  adminMethodEmailBtn.addEventListener('click', () => {
+    setAdminMethodTab('email');
+    if (adminEmailInput) adminEmailInput.focus();
+  });
+}
+if (adminMethodPinBtn) {
+  adminMethodPinBtn.addEventListener('click', () => {
+    setAdminMethodTab('pin');
+    if (adminPinInput) adminPinInput.focus();
+  });
+}
+
+if (adminEmailForm) {
+  adminEmailForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!auth) {
+      if (adminEmailError) {
+        adminEmailError.textContent = 'Firebase Auth no está disponible en este momento';
+        adminEmailError.classList.remove('hidden');
+      }
+      return;
+    }
+
+    const email = adminEmailInput.value.trim();
+    const password = adminPasswordInput.value;
+    if (!email || !password) return;
+
+    adminEmailSubmitBtn.disabled = true;
+    adminEmailSubmitBtn.textContent = 'Verificando...';
+    if (adminEmailError) adminEmailError.classList.add('hidden');
+
+    try {
+      const cred = await auth.signInWithEmailAndPassword(email, password);
+      isAdmin = true;
+      adminAuthMethod = 'email';
+      adminUserEmail = cred?.user?.email || email;
+      syncAdminUi();
+      closeAdminModal();
+      showToast('Modo administrador activado');
+    } catch (err) {
+      let msg = 'No se pudo iniciar sesión. Verifica tu correo y contraseña';
+      if (err && err.code === 'auth/operation-not-allowed') {
+        msg = 'Activa Correo/contraseña en Firebase Console -> Authentication';
+      } else if (err && err.code === 'auth/too-many-requests') {
+        msg = 'Demasiados intentos. Espera un momento antes de volver a probar';
+      }
+      if (adminEmailError) {
+        adminEmailError.textContent = msg;
+        adminEmailError.classList.remove('hidden');
+      }
+    } finally {
+      adminEmailSubmitBtn.disabled = false;
+      adminEmailSubmitBtn.textContent = 'Iniciar sesión';
+    }
+  });
+}
+
+if (adminPinForm) {
+  adminPinForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const enteredPin = adminPinInput.value.trim();
+    if (!enteredPin) return;
+
+    adminPinSubmitBtn.disabled = true;
+    if (adminPinError) adminPinError.classList.add('hidden');
+
+    try {
+      const storedHash = readStorage(STORAGE_KEYS.adminPinHash);
+      const expectedHash = storedHash || (await hashPin(DEFAULT_ADMIN_PIN));
+      const enteredHash = await hashPin(enteredPin);
+
+      if (enteredHash === expectedHash) {
+        try {
+          sessionStorage.setItem(ADMIN_PIN_SESSION_KEY, '1');
+        } catch {
+          // Ignorar si sessionStorage no está disponible
+        }
+        isAdmin = true;
+        adminAuthMethod = 'pin';
+        adminUserEmail = '';
+        syncAdminUi();
+        closeAdminModal();
+        showToast('Modo administrador activado');
+      } else if (adminPinError) {
+        adminPinError.textContent = 'PIN incorrecto';
+        adminPinError.classList.remove('hidden');
+        adminPinInput.select();
+      }
+    } finally {
+      adminPinSubmitBtn.disabled = false;
+    }
+  });
+}
+
+if (adminChangePinForm) {
+  adminChangePinForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const nextPin = adminNewPinInput.value.trim();
+    if (!/^\d{4,8}$/.test(nextPin)) {
+      if (adminChangePinMsg) {
+        adminChangePinMsg.textContent = 'Usa entre 4 y 8 dígitos numéricos';
+        adminChangePinMsg.classList.remove('hidden');
+      }
+      return;
+    }
+
+    adminSavePinBtn.disabled = true;
+    try {
+      const nextHash = await hashPin(nextPin);
+      writeStorage(STORAGE_KEYS.adminPinHash, nextHash);
+      adminNewPinInput.value = '';
+      if (adminChangePinMsg) {
+        adminChangePinMsg.textContent = 'PIN guardado en este navegador';
+        adminChangePinMsg.classList.remove('hidden');
+      }
+      showToast('PIN actualizado');
+    } finally {
+      adminSavePinBtn.disabled = false;
+    }
+  });
+}
+
+if (adminLogoutBtn) {
+  adminLogoutBtn.addEventListener('click', async () => {
+    try {
+      sessionStorage.removeItem(ADMIN_PIN_SESSION_KEY);
+    } catch {
+      // Ignorar
+    }
+    if (auth && auth.currentUser) {
+      try {
+        await auth.signOut();
+      } catch {
+        // Ignorar
+      }
+    }
+    isAdmin = false;
+    adminAuthMethod = '';
+    adminUserEmail = '';
+    syncAdminUi();
+    closeAdminModal();
+    showToast('Modo administrador cerrado');
+  });
+}
+
+if (auth) {
+  auth.onAuthStateChanged((user) => {
+    if (user) {
+      isAdmin = true;
+      adminAuthMethod = 'email';
+      adminUserEmail = user.email || '';
+    } else {
+      let pinActive = false;
+      try {
+        pinActive = sessionStorage.getItem(ADMIN_PIN_SESSION_KEY) === '1';
+      } catch {
+        pinActive = false;
+      }
+      if (pinActive) {
+        isAdmin = true;
+        adminAuthMethod = 'pin';
+        adminUserEmail = '';
+      } else {
+        isAdmin = false;
+        adminAuthMethod = '';
+        adminUserEmail = '';
+      }
+    }
+    syncAdminUi();
+  });
+}
 
 // Gestión de categorías
 manageCategoriesHomeBtn.addEventListener('click', openCategoriesModal);
@@ -1890,6 +2248,7 @@ document.addEventListener('keydown', (event) => {
     if (!productModal.classList.contains('hidden')) closeProductModal();
     if (!deleteModal.classList.contains('hidden')) closeDeleteModal();
     if (!categoriesModal.classList.contains('hidden')) closeCategoriesModal();
+    if (adminModal && !adminModal.classList.contains('hidden')) closeAdminModal();
     return;
   }
 
@@ -1899,7 +2258,8 @@ document.addEventListener('keydown', (event) => {
     !productDetailModal.classList.contains('hidden') ||
     !productModal.classList.contains('hidden') ||
     !deleteModal.classList.contains('hidden') ||
-    !categoriesModal.classList.contains('hidden');
+    !categoriesModal.classList.contains('hidden') ||
+    (adminModal && !adminModal.classList.contains('hidden'));
 
   if (!isTyping && !modalOpen && (event.key === '/' || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k'))) {
     event.preventDefault();
@@ -1970,10 +2330,21 @@ if (productosRef) {
 }
 
 // Restaurar preferencias e iniciar render inmediato
+applyTheme(getPreferredTheme(), false);
+try {
+  if (sessionStorage.getItem(ADMIN_PIN_SESSION_KEY) === '1') {
+    isAdmin = true;
+    adminAuthMethod = 'pin';
+  }
+} catch {
+  // Ignorar
+}
+syncAdminUi();
 if (readStorage(STORAGE_KEYS.largeText) === '1') {
   document.body.classList.add('large-text');
-  textSizeBtn.setAttribute('aria-pressed', 'true');
-  textSizeBtn.innerHTML = '<span class="btn-label">Letra normal</span>';
+  syncTextSizeButton(true);
+} else {
+  syncTextSizeButton(false);
 }
 setViewMode(viewMode, false);
 updateSearchUiState();
